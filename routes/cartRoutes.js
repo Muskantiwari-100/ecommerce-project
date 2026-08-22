@@ -1,5 +1,6 @@
 const express = require("express");
 const Cart = require("../models/Cart");
+const authMiddleware = require("../middleware/authMiddleware");
 
 const router = express.Router();
 
@@ -37,7 +38,7 @@ router.post("/:userId", async (req, res) => {
         res.status(500).json({ message: error.message });
     }
 });
-router.get("/:userId", async (req, res) => {
+router.get("/:userId", authMiddleware, async (req, res) => {
     try {
         const cart = await Cart.findOne({ userId: req.params.userId })
             .populate("items.productId");
@@ -51,7 +52,7 @@ router.get("/:userId", async (req, res) => {
         res.status(500).json({ message: error.message });
     }
 });
-router.delete("/:userId/:productId", async (req, res) => {
+router.delete("/:userId/:productId", authMiddleware, async (req, res) => {
     try {
         const cart = await Cart.findOne({ userId: req.params.userId });
 
@@ -73,7 +74,7 @@ router.delete("/:userId/:productId", async (req, res) => {
         res.status(500).json({ message: error.message });
     }
 });
-router.put("/:userId/:productId", async (req, res) => {
+router.put("/:userId/:productId", authMiddleware, async (req, res) => {
     try {
         const { quantity } = req.body;
 
