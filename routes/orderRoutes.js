@@ -2,13 +2,14 @@ const express = require("express");
 const router = express.Router();
 
 const Order = require("../models/order");
-
+const authMiddleware = require("../middleware/authMiddleware");
 
 // Create Order
-router.post("/", async (req, res) => {
+router.post("/", authMiddleware, async (req, res) => {
     try {
-        const { userId, items, totalAmount } = req.body;
-
+        const { items, totalAmount } = req.body;
+const userId = req.user.id;
+console.log("JWT USER:", req.user);
         const order = new Order({
             userId,
             items,
@@ -31,10 +32,10 @@ router.post("/", async (req, res) => {
 
 
 // Get User Orders
-router.get("/:userId", async (req, res) => {
+router.get("/:userId", authMiddleware, async (req, res) => {
     try {
         const orders = await Order.find({
-            userId: req.params.userId
+            userId: req.user.id
         }).populate("items.productId");
 
         res.json(orders);
@@ -47,12 +48,14 @@ router.get("/:userId", async (req, res) => {
 });
 
 // Update Order Status
-router.put("/:orderId", async (req, res) => {
+router.put("/:orderId", authMiddleware, async (req, res) => {
     try {
         const { status } = req.body;
 
-        const order = await Order.findById(req.params.orderId);
-
+const order = await Order.findOne({
+    _id: req.params.orderId,
+    userId: req.user.id
+});
         if (!order) {
             return res.status(404).json({
                 message: "Order not found"
